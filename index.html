@@ -85,7 +85,7 @@ const FLAVORS={
     speckle(g,w,h,2600,['#5d050c','#d63a34','#8f0f18','#e86a52'],0.6,2.4,0.35);
     speckle(g,w,h,700,['#f2d9a8','#e8c890'],0.5,1.3,0.5);           // 浅色果点
     speckle(g,w,h,140,['#4a040a'],2,5,0.25);},
-  flesh(g,w,h){vgrad(g,w,h,[[0,'#eebd72'],[0.5,'#dda04c'],[1,'#c07c2e']]);
+  flesh(g,w,h){vgrad(g,w,h,[[0,'#dfa04a'],[0.5,'#c97e2c'],[1,'#a35c1c']]);
     for(let i=0;i<260;i++){g.strokeStyle=`rgba(196,150,80,${R(0.08,0.3)})`;g.lineWidth=R(0.6,2);
       const x=R(0,w),y=R(0,h);g.beginPath();g.moveTo(x,y);g.lineTo(x+R(-14,14),y+R(18,60));g.stroke();}
     speckle(g,w,h,900,['#c4503a','#a86a28','#e8b96a'],0.6,2.6,0.5);}},
@@ -242,8 +242,8 @@ function buildFruit(kind,cy){
   const geo=new THREE.LatheGeometry(profile(kind),72);
   // 果肉芯
   const[fc,fg]=cnv(1024,512);F.flesh(fg,1024,512);
-  const flesh=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({map:tex(fc),roughness:0.48,
-    clearcoat:0.35,clearcoatRoughness:0.35,envMapIntensity:0.22}));
+  const flesh=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({map:tex(fc),roughness:0.62,
+    clearcoat:0.12,clearcoatRoughness:0.5,envMapIntensity:0.07,transparent:true}));
   flesh.scale.setScalar(0.94);flesh.castShadow=true;grp.add(flesh);
   // 果核/籽（压碎后露出）
   const seeds=new THREE.Group();
@@ -278,7 +278,7 @@ function buildFruit(kind,cy){
     envMapIntensity:1.1,depthWrite:false}));
   sugar.scale.setScalar(1.028);sugar.renderOrder=3;grp.add(sugar);
   skewer.add(grp);
-  return{grp,flesh,skin,sugar,seeds,stage:0,cy,squash:0,squashV:0,deflate:0,
+  return{grp,flesh,skin,sugar,seeds,stage:0,cy,squash:0,squashV:0,deflate:0,gone:0,
     skinCtx:sg,skinTex,sugarCtx:ug,sugarTex,kind,hit:[sugar,skin,flesh]};
 }
 function clearDebris(){for(const d of debris){scene.remove(d.m);d.m.geometry.dispose();}debris=[];}
@@ -290,7 +290,7 @@ function buildSkewer(kind){
   if(juicePuddle){scene.remove(juicePuddle);juicePuddle=null;}
 }
 const cntEl=document.getElementById('cnt');
-function updateCnt(){const n=fruits.filter(f=>f.stage>=4).length;cntEl.textContent=pressCount?`捏烂 ${n}/5 · 共 ${pressCount} 下`:'点一颗，听它咔嚓';}
+function updateCnt(){const n=fruits.filter(f=>f.stage>=5).length;cntEl.textContent=pressCount?`捏烂 ${n}/5 · 共 ${pressCount} 下`:'点一颗，听它咔嚓';}
 
 /* ---------- 碎片 / 果肉块 / 汁水：真实物理 ---------- */
 // 糖片贴图：琥珀玻璃 + 糖泡 + 边缘透光
@@ -320,28 +320,39 @@ function shardGeo(s){
   for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i);
     pos.setZ(i,pos.getZ(i)-(x*x+y*y)*0.55);}
   geo.computeVertexNormals();return geo;}
-// 落点堆叠高度：已静止碎片附近抬高，避免穿模
-function stackY(x,z,base){let y=base;
-  for(const d of debris){if(!d.settled||d.juice)continue;
-    const dx=d.m.position.x-x,dz=d.m.position.z-z;
-    if(dx*dx+dz*dz<0.045)y=Math.max(y,d.m.position.y+0.022);}
-  return y;}
+// 落点固定在托盘面，绝不按附近碎片抬高（旧版堆叠抬高会堆成柱子）
+function stackY(x,z,base){return base;}
+const MAX_DEBRIS=52;
+function pruneDebris(){
+  let solid=debris.filter(d=>!d.stain);
+  while(solid.length>MAX_DEBRIS){
+    const old=solid.find(d=>d.settled)||solid[0];
+    scene.remove(old.m);old.m.geometry.dispose();
+    debris.splice(debris.indexOf(old),1);
+    solid=debris.filter(d=>!d.stain);
+  }
+  const stains=debris.filter(d=>d.stain);
+  while(stains.length>20){const old=stains.shift();
+    scene.remove(old.m);old.m.geometry.dispose();
+    debris.splice(debris.indexOf(old),1);}
+}
 function addDebris(m,v,av,rest,extra){scene.add(m);
-  debris.push(Object.assign({m,v,av,rest,settled:false,landed:0},extra||{}));}
+  debris.push(Object.assign({m,v,av,rest,settled:false,landed:0,age:0},extra||{}));
+  pruneDebris();}
 // 崩片节奏：几片大片 + 中片 + 少量碎屑，不是均匀粒子雨
 function spawnShards(pos,n){
-  const big=n>=20?4:n>=10?2:1, mid=n>=20?3:n>=10?2:0, crumb=n>=20?6:n>=10?3:1;
+  const big=n>=20?3:n>=10?2:1, mid=n>=20?2:n>=10?1:0, crumb=n>=20?2:n>=10?1:0;
   const tiers=[[big,0.17,0.30],[mid,0.09,0.16],[crumb,0.028,0.07]];
   for(const[cnt,s0,s1]of tiers)for(let i=0;i<cnt;i++){
-    const s=R(s0,s1),m=new THREE.Mesh(shardGeo(s),shardMat);
+    const s=R(s0,s1),m=new THREE.Mesh(shardGeo(s),shardMat.clone());
     m.position.copy(pos).add(new THREE.Vector3(R(-0.30,0.30),R(-0.22,0.28),R(0.12,0.42)));
     m.rotation.set(R(0,3),R(0,3),R(0,3));m.castShadow=true;
     const out=m.position.clone().sub(pos);out.y=0;
     if(out.lengthSq()<0.001)out.set(R(-1,1),0,0.5);out.normalize();
     addDebris(m,
-      new THREE.Vector3(out.x*R(0.35,1.05),R(0.05,0.75),R(0.65,1.55)),
+      new THREE.Vector3(out.x*R(0.55,1.45),R(-0.05,0.45),R(0.25,0.85)),
       new THREE.Vector3(R(-9,9),R(-9,9),R(-9,9)),
-      -3.10,{flat:true,shard:true,size:s,drag:0.55,flutter:R(4,9)});}}
+      -3.115,{flat:true,shard:true,size:s,drag:0.25,flutter:R(4,9)});}}
 // 果肉块：顶点扰动不规则块 + 果肉纹理 + 湿润光泽，带一面果皮色
 const chunkTexCache={};
 function chunkMat(F,kind){if(!chunkTexCache[kind]){
@@ -349,8 +360,8 @@ function chunkMat(F,kind){if(!chunkTexCache[kind]){
     g.fillStyle='rgba(90,10,16,0.85)';g.fillRect(0,0,512,34);      // 果皮边
     speckle(g,512,256,500,['#ffffff'],0.5,1.4,0.18);               // 汁水高光点
     chunkTexCache[kind]=tex(c);}
-  return new THREE.MeshPhysicalMaterial({map:chunkTexCache[kind],roughness:0.22,
-    clearcoat:1,clearcoatRoughness:0.18,envMapIntensity:0.7});}
+  return new THREE.MeshPhysicalMaterial({map:chunkTexCache[kind],roughness:0.45,
+    clearcoat:0.35,clearcoatRoughness:0.35,envMapIntensity:0.15,transparent:true});}
 function chunkGeo(s){const geo=new THREE.IcosahedronGeometry(s,2);
   const pos=geo.attributes.position,v=new THREE.Vector3();
   const seed=R(0,100);
@@ -359,13 +370,13 @@ function chunkGeo(s){const geo=new THREE.IcosahedronGeometry(s,2);
     v.multiplyScalar(n);pos.setXYZ(i,v.x,v.y*0.72,v.z);}
   geo.computeVertexNormals();return geo;}
 function spawnChunks(pos,F,n,kind){
-  const big=Math.max(1,Math.round(n/6)),small=Math.max(2,Math.round(n/2.2));
+  const big=Math.max(1,Math.round(n/9)),small=Math.max(1,Math.round(n/6));
   for(const[cnt,s0,s1]of[[big,0.10,0.16],[small,0.04,0.09]])for(let i=0;i<cnt;i++){
     const s=R(s0,s1),m=new THREE.Mesh(chunkGeo(s),chunkMat(F,kind||curKind));
     m.position.copy(pos).add(new THREE.Vector3(R(-0.32,0.32),R(-0.24,0.30),R(0.15,0.48)));
     m.scale.set(R(0.9,1.45),R(0.55,0.85),R(0.7,1.05));
     m.rotation.set(R(0,3),R(0,3),R(0,3));m.castShadow=true;
-    addDebris(m,new THREE.Vector3(R(-0.75,0.75),R(0.1,0.95),R(0.5,1.35)),
+    addDebris(m,new THREE.Vector3(R(-1.15,1.15),R(-0.05,0.55),R(0.2,0.8)),
       new THREE.Vector3(R(-7,7),R(-7,7),R(-7,7)),-3.12+s*0.42,
       {chunk:true,size:s,bounce:0.16,drag:0.12,F});}}
 // 汁滴：泪滴形，飞行拉长，落地溅开
@@ -376,11 +387,11 @@ function dropGeo(s){const pts=[];
 function spawnJuice(pos,F,n){
   const mat=new THREE.MeshPhysicalMaterial({color:F.juice,transparent:true,opacity:0.88,
     roughness:0.03,clearcoat:1,envMapIntensity:1.4,emissive:F.juice,emissiveIntensity:0.12});
-  const cnt=Math.max(3,Math.round(n/4));
+  const cnt=Math.max(2,Math.round(n/8));
   for(let i=0;i<cnt;i++){const s=R(0.016,0.038);
     const m=new THREE.Mesh(dropGeo(s),mat);
     m.position.copy(pos).add(new THREE.Vector3(R(-0.36,0.36),R(-0.28,0.22),R(0.2,0.55)));
-    addDebris(m,new THREE.Vector3(R(-0.55,0.55),R(-0.25,0.45),R(0.4,1.0)),
+    addDebris(m,new THREE.Vector3(R(-0.8,0.8),R(-0.35,0.25),R(0.15,0.6)),
       new THREE.Vector3(),-3.125,{juice:true,F,size:s,drag:0.05});}}
 // 溅开的汁滩：不规则形状、反光、慢慢扩散
 function splashDecal(x,z,F,s){
@@ -394,18 +405,18 @@ function splashDecal(x,z,F,s){
   m.rotation.x=-Math.PI/2;m.rotation.z=R(0,3);
   m.position.set(x,-3.118+R(0,0.004),z);m.renderOrder=2;scene.add(m);
   debris.push({m,v:new THREE.Vector3(),av:new THREE.Vector3(),rest:0,settled:true,
-    stain:true,grow:R(1.6,2.4),age:0});}
+    stain:true,grow:R(1.2,1.7),age:0});pruneDebris();}
 function growPuddle(F){if(!juicePuddle){
     const n=14,shape=new THREE.Shape();
     for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=R(0.72,1.18);
       const px=Math.cos(a)*r,py=Math.sin(a)*r*0.74;i?shape.lineTo(px,py):shape.moveTo(px,py);}
     shape.closePath();
     juicePuddle=new THREE.Mesh(new THREE.ShapeGeometry(shape),
-      new THREE.MeshPhysicalMaterial({color:F.juice,transparent:true,opacity:0.62,roughness:0.03,clearcoat:1,envMapIntensity:1.6,depthWrite:false}));
+      new THREE.MeshPhysicalMaterial({color:F.juice,transparent:true,opacity:0.42,roughness:0.03,clearcoat:1,envMapIntensity:1.6,depthWrite:false}));
     juicePuddle.rotation.x=-Math.PI/2;juicePuddle.position.set(0.15,-3.122,0.55);
     juicePuddle.scale.setScalar(0.22);juicePuddle.renderOrder=1;scene.add(juicePuddle);}
   juicePuddle.material.color.set(F.juice);
-  juicePuddle.scale.setScalar(Math.min(0.95,juicePuddle.scale.x+0.06));}
+  juicePuddle.scale.setScalar(Math.min(0.52,juicePuddle.scale.x+0.025));}
 
 /* ---------- 音效：真实录音颗粒（online-squishy-model MIT） ---------- */
 let actx=null,bufs={};
@@ -453,9 +464,10 @@ function endPointer(e){
 canvas.addEventListener('pointerup',endPointer);
 canvas.addEventListener('pointercancel',endPointer);
 function press(f,hit){
+  if(f.stage>=5)return;               // 已捏烂：只剩果核，不再刷碎片
   const F=FLAVORS[f.kind];
   pressCount++;updateCnt();
-  f.squashV-=7.4;                                   // 压扁回弹
+  f.squashV-=4.6;                                   // 压扁回弹
   if(navigator.vibrate&&f.stage>=1)navigator.vibrate(9); // 崩片才轻震，符合捏糖壳
   // 命中点 → 纹理 UV
   const uv=hit.uv||{x:0.5,y:0.55};
@@ -479,16 +491,16 @@ function press(f,hit){
   }else if(f.stage===4){                            // 果肉压碎：变形、碎块、汁水、果核露出
     tearHole(f.skinCtx,sx+R(-60,60),sy+R(-30,30),150,'#'+new THREE.Color(F.fleshCol).getHexString());
     f.skinTex.needsUpdate=true;
-    f.deflate=0.34;spawnChunks(wp,F,16,f.kind);spawnJuice(wp,F,36);growPuddle(F);
+    f.deflate=0.16;spawnChunks(wp,F,14,f.kind);spawnJuice(wp,F,30);growPuddle(F);
     sndSquish();f.seeds.visible=true;
   }else{                                            // 捏烂：塌陷成一滩
     tearHole(f.skinCtx,sx,sy,210,'#'+new THREE.Color(F.fleshCol).getHexString());
     f.skinTex.needsUpdate=true;
     tearHole(f.sugarCtx,sx,sy,260,null);f.sugarTex.needsUpdate=true;
-    f.deflate=Math.min(0.55,f.deflate+0.13);
-    spawnChunks(wp,F,14,f.kind);spawnJuice(wp,F,28);growPuddle(F);sndSquish();
+    f.deflate=0.20;
+    spawnChunks(wp,F,12,f.kind);spawnJuice(wp,F,24);growPuddle(F);sndSquish();
   }
-  const done=fruits.every(fr=>fr.stage>=4);
+  const done=fruits.every(fr=>fr.stage>=5);
   updateCnt();
   if(done&&!doneShown){doneShown=true;
     document.getElementById('doneBig').textContent=pressCount+' 下';
@@ -527,23 +539,46 @@ function animate(){requestAnimationFrame(animate);
   for(const f of fruits){                            // 弹簧压扁 + 压碎塌陷
     const k=180,c=13;
     f.squashV+=(-k*f.squash-c*f.squashV)*dt;f.squash+=f.squashV*dt;
-    const sq=THREE.MathUtils.clamp(f.squash,-0.32,0.18);
+    const sq=THREE.MathUtils.clamp(f.squash,-0.20,0.11);
     const d=f.deflate;
-    f.grp.scale.set(1+sq*0.55+d*0.35,1-sq-d*0.62,1+sq*0.55+d*0.30);
+    f.grp.scale.set(1+sq*0.45-d*0.30,1-sq-d*0.45,1+sq*0.45-d*0.30);
+    if(f.stage>=5&&f.gone<1){          // 捏烂塌陷消失，只剩果核挂竹签
+      f.gone=Math.min(1,f.gone+dt*1.6);
+      const e=1-Math.pow(1-f.gone,2),sc=Math.max(0.001,1-e);
+      for(const part of[f.flesh,f.skin,f.sugar]){
+        part.scale.setScalar((part===f.flesh?0.94:part===f.sugar?1.028:1)*sc);
+        part.position.y=-e*0.55;
+        if(part.material)part.material.opacity=1-e;
+        if(f.gone>=1)part.visible=false;
+      }
+      f.seeds.visible=true;
+    }
   }
   for(let i=debris.length-1;i>=0;i--){const d=debris[i];
     if(d.stain){d.age+=dt;const k=Math.min(1,d.age*2.2);
-      const sc=0.55+ (d.grow-0.55)*k;d.m.scale.set(sc,sc,1);continue;}
-    if(d.settled){ // 果肉块落地后压扁微变形定型
+      const sc=0.55+ (d.grow-0.55)*k;d.m.scale.set(sc,sc,1);
+      if(d.age>9){d.m.material.opacity=Math.max(0,0.85*(1-(d.age-9)/2));
+        if(d.age>11){scene.remove(d.m);d.m.geometry.dispose();debris.splice(i,1);}}
+      continue;}
+    if(d.settled){ // 果肉块落地后微压定型；停留数秒后淡出，盘面不堆山
+      d.age=(d.age||0)+dt;
       if(d.chunk&&d.squashT<1){d.squashT=Math.min(1,(d.squashT||0)+dt*5);
         const e=1-Math.pow(1-d.squashT,3);
-        d.m.scale.y=d.baseSY*(1-0.38*e);d.m.scale.x=d.baseSX*(1+0.16*e);d.m.scale.z=d.baseSZ*(1+0.16*e);}
+        d.m.scale.y=d.baseSY*(1-0.22*e);d.m.scale.x=d.baseSX*(1+0.08*e);d.m.scale.z=d.baseSZ*(1+0.08*e);}
+      if(d.age>6){
+        const k=Math.max(0,1-(d.age-6)/1.4);
+        if(d.m.material){d.m.material.transparent=true;
+          d.m.material.opacity=(d.baseOp??(d.baseOp=d.m.material.opacity))*k;}
+        d.m.scale.multiplyScalar(Math.max(0.001,1-dt*0.55));
+        if(k<=0){scene.remove(d.m);d.m.geometry.dispose();debris.splice(i,1);}
+      }
       continue;}
     // 重力 + 空气阻力；糖片薄片飘落翻转（flutter）
-    d.v.y-=11.5*dt;
+    d.v.y-=14.5*dt;
     const dragK=Math.exp(-(d.drag||0.1)*dt);d.v.x*=dragK;d.v.z*=dragK;
-    if(d.shard){d.v.y+=Math.sin(t*d.flutter+i)*1.5*dt;      // 薄片升力飘摆
-      d.v.x+=Math.cos(t*d.flutter*0.8+i*2)*0.55*dt;}
+    if(d.shard){d.v.y+=Math.sin(t*d.flutter+i)*0.45*dt;     // 轻微飘摆，不抵消重力
+      d.v.x+=Math.cos(t*d.flutter*0.8+i*2)*0.35*dt;
+      if(d.v.y<-3.4)d.v.y=-3.4;}                             // 薄片终端速度，稳稳落盘
     d.m.position.addScaledVector(d.v,dt);
     d.m.rotation.x+=d.av.x*dt;d.m.rotation.y+=d.av.y*dt;d.m.rotation.z+=d.av.z*dt;
     if(d.juice){ // 液滴按速度拉长
