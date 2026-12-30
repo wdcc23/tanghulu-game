@@ -13,16 +13,16 @@
   html,body { margin:0; height:100%; overflow:hidden; }
   body {
     font-family:"PingFang SC","Microsoft YaHei","HarmonyOS Sans SC",system-ui,sans-serif; color:var(--ink);
-    background:radial-gradient(120% 90% at 50% 20%, #fff6fb 0%, #fbe3f1 38%, #e3dcff 100%);
+    background:radial-gradient(120% 90% at 50% 18%, #4a2158 0%, #2a1745 42%, #170f30 100%);
     user-select:none; -webkit-user-select:none;
   }
-  canvas#stage { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  canvas#stage { position:fixed; inset:0; z-index:1; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
   .glass { background:var(--pill); border:1px solid var(--line); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
            box-shadow:0 8px 28px rgba(150,110,170,.16); }
-  header { position:fixed; left:112px; top:14px; pointer-events:none; }
-  header h1 { margin:0; font-size:24px; letter-spacing:2px; font-weight:800; }
+  header { position:fixed; left:112px; top:14px; pointer-events:none; z-index:10; }
+  header h1 { margin:0; font-size:24px; letter-spacing:2px; font-weight:800; color:#fff3d6; text-shadow:0 2px 18px rgba(255,150,60,.55),0 1px 3px rgba(0,0,0,.5); }
   header p { margin:4px 0 0; font-size:13px; opacity:.7; }
-  #topright { position:fixed; right:16px; top:16px; display:flex; gap:8px; align-items:center; }
+  #topright { position:fixed; right:16px; top:16px; z-index:10; display:flex; gap:8px; align-items:center; }
   button { font:inherit; color:inherit; cursor:pointer; border:none; }
   .pillbtn { height:38px; padding:0 14px; border-radius:999px; font-size:13px; }
   .pillbtn.off { opacity:.6; }
@@ -100,11 +100,12 @@
 </head>
 <body>
 <canvas id="stage"></canvas>
+<div id="vignette" style="position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(90% 75% at 50% 42%, transparent 55%, rgba(10,5,25,.55) 100%)"></div>
 
 <button id="back" class="pillbtn glass">‹ 全部捏捏</button>
 <button id="cleanExit" aria-label="显示按钮"></button>
 <header>
-  <h1 id="toyTitle">脆皮糖葫芦 · 捏碎它！</h1><div id="cnt" style="text-align:center;font-weight:800;font-size:20px;color:#c21425">捏了 0 下</div>
+  <h1 id="toyTitle">脆皮糖葫芦 · 捏碎它！</h1><div id="cnt" style="text-align:center;font-weight:800;font-size:20px;color:#ffd166;text-shadow:0 1px 10px rgba(255,150,60,.6)">捏了 0 下</div>
 </header>
 
 <div id="hint"><svg viewBox="0 0 200 90" fill="none" stroke="#5b4660" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 26Q100 60 170 26"/><path d="M34.9 34.7L30 26L39.9 24.4"/><path d="M165.1 34.7L170 26L160.1 24.4"/></svg><i>👆</i></div>
@@ -131,7 +132,7 @@
 </div>
 <div id="flavors" style="position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:30">
 <button data-fl="tanghulu">🍒山楂</button><button data-fl="tangBerry">🍓草莓</button><button data-fl="tangOrange">🍊橘子</button><button data-fl="tangGrape">🍇葡萄</button><button data-fl="tangGreen">🍏青提</button></div>
-<style>#flavors button{border:0;border-radius:999px;padding:10px 14px;font-size:15px;font-weight:700;background:rgba(255,255,255,.82);box-shadow:0 4px 14px rgba(160,30,40,.18)}#back,#tools,#bottom{display:none!important}</style><div id="home" style="display:none">
+<style>#flavors button{border:1px solid rgba(255,200,120,.4);border-radius:999px;padding:10px 14px;font-size:15px;font-weight:700;color:#ffe9c9;background:rgba(42,20,54,.62);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.35)}#flavors button.on{background:#c21425;color:#fff;border-color:#ffb35c}#back,#tools,#bottom{display:none!important}</style><div id="home" style="display:none">
   <h1>电子捏捏</h1>
   <section>
     <h2>脆皮捏捏</h2>
@@ -239,19 +240,19 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.85;
+scene.environmentIntensity = 0.55;
 
 const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
 camera.position.set(0, 1.9, 5.9);
 
-const key = new THREE.DirectionalLight(0xfff4ea, 2.2);
+const key = new THREE.DirectionalLight(0xffe2c0, 2.0);
 key.position.set(-2.5, 5, 3.5);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 12 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 5;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0xd9c8ff, 0.9); rim.position.set(3, 2, -3); scene.add(rim);
+const rim = new THREE.DirectionalLight(0xff8a5c, 1.1); rim.position.set(3, 2, -3); scene.add(rim);
 
 // 托盘
 const plate = new THREE.Mesh(
@@ -259,6 +260,121 @@ const plate = new THREE.Mesh(
   new THREE.MeshPhysicalMaterial({ color: 0xfdf3ff, roughness: 0.55, clearcoat: 0.4, clearcoatRoughness: 0.4 })
 );
 plate.position.y = -0.05; plate.receiveShadow = true; scene.add(plate);
+
+/* ───────────────────────── 春节夜市氛围：虚化街景 + 灯笼 + 木桌 + 飘雪 ───────────────────────── */
+function nightMarketTex() {
+  const S = 1024, cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+  const g = cv.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, S);
+  sky.addColorStop(0, '#1b1440'); sky.addColorStop(0.45, '#3a1c4d'); sky.addColorStop(0.78, '#6b2340'); sky.addColorStop(1, '#2a1430');
+  g.fillStyle = sky; g.fillRect(0, 0, S, S);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const glow = (x, y, r, c, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c.replace('A', a)); gr.addColorStop(1, c.replace('A', 0)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  for (let i = 0; i < 90; i++) glow(rnd() * S, rnd() * S * 0.75, 18 + rnd() * 70, ['rgba(255,170,80,A)', 'rgba(255,90,70,A)', 'rgba(255,210,130,A)', 'rgba(255,120,160,A)'][i % 4], 0.10 + rnd() * 0.22);   // 虚化光斑
+  for (let row = 0; row < 3; row++) {                              // 灯串：一排排小灯垂下来
+    const y0 = 60 + row * 130, sag = 46 + row * 16;
+    for (let i = 0; i <= 22; i++) { const x = i / 22 * S, y = y0 + Math.sin(i / 22 * Math.PI) * sag;
+      glow(x, y, 26, i % 3 ? 'rgba(255,180,90,A)' : 'rgba(255,90,80,A)', 0.5);
+      g.fillStyle = i % 3 ? '#ffd9a0' : '#ff9a8a'; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); }
+  }
+  for (const [x, y, r] of [[120, 300, 64], [900, 260, 76], [790, 430, 46], [210, 470, 42]]) {   // 大灯笼虚影
+    glow(x, y, r * 2.1, 'rgba(255,110,60,A)', 0.4);
+    const lg = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    lg.addColorStop(0, '#ffb35c'); lg.addColorStop(0.6, '#e5482e'); lg.addColorStop(1, '#8f1d1d');
+    g.fillStyle = lg; g.beginPath(); g.ellipse(x, y, r, r * 0.82, 0, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(120,20,20,.45)'; g.lineWidth = 2;
+    for (let k = -3; k <= 3; k++) { g.beginPath(); g.ellipse(x, y, Math.abs(k) / 3.4 * r + 2, r * 0.82, 0, 0, 7); g.stroke(); }
+    g.fillStyle = '#ffd166'; g.font = `bold ${r * 0.72}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('福', x, y + 2);
+  }
+  g.fillStyle = 'rgba(18,8,28,.88)';                               // 摊位剪影
+  for (const [x, w, h] of [[-40, 300, 300], [720, 340, 340], [300, 200, 190], [540, 170, 160]]) {
+    g.fillRect(x, S - h, w, h);
+    g.beginPath(); g.moveTo(x - 24, S - h); g.lineTo(x + w / 2, S - h - 74); g.lineTo(x + w + 24, S - h); g.closePath(); g.fill();   // 棚顶
+    for (let i = 0; i < 7; i++) glow(x + 30 + rnd() * (w - 60), S - h + 40 + rnd() * 90, 30 + rnd() * 36, 'rgba(255,180,90,A)', 0.30);  // 摊位里的暖光
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(34, 22), new THREE.MeshBasicMaterial({ map: nightMarketTex(), fog: false }));
+backdrop.position.set(0, 3.1, -9); scene.add(backdrop);
+function woodTex() {
+  const S = 512, cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+  const g = cv.getContext('2d'); let seed = 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let p = 0; p < 6; p++) {
+    const y = p * S / 6, base = 58 + rnd() * 20;
+    g.fillStyle = `rgb(${base + 34},${base * 0.62 | 0},${base * 0.34 | 0})`; g.fillRect(0, y, S, S / 6);
+    for (let i = 0; i < 46; i++) { g.strokeStyle = `rgba(60,32,14,${0.08 + rnd() * 0.16})`; g.lineWidth = 1 + rnd() * 2;
+      g.beginPath(); const yy = y + rnd() * S / 6; g.moveTo(0, yy); g.bezierCurveTo(S * 0.3, yy + rnd() * 8 - 4, S * 0.7, yy + rnd() * 8 - 4, S, yy); g.stroke(); }
+    g.fillStyle = 'rgba(30,16,6,.85)'; g.fillRect(0, y, S, 3);
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2); tex.anisotropy = 8;
+  return tex;
+}
+const table = new THREE.Mesh(new THREE.CircleGeometry(8, 48), new THREE.MeshStandardMaterial({ map: woodTex(), color: 0xa88a6c, roughness: 0.85 }));
+table.rotation.x = -Math.PI / 2; table.position.y = -0.115; table.receiveShadow = true; scene.add(table);
+plate.material.map = woodTex(); plate.material.color.set(0xb98a5e); plate.material.roughness = 0.7; plate.material.needsUpdate = true;   // 托盘变木板
+const lanterns = [];
+for (const [x, y, z, r, c] of [[-2.35, 3.9, -2.6, 0.4, 0xe5482e], [2.45, 4.15, -2.9, 0.46, 0xff7a3c], [-3.1, 2.9, -3.6, 0.32, 0xffa63d], [3.2, 3.05, -3.8, 0.35, 0xe5482e]]) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 22),
+    new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.85, roughness: 0.6 }));
+  m.scale.y = 0.84; m.position.set(x, y, z); m.userData.y0 = y; scene.add(m); lanterns.push(m);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.34, r * 0.34, r * 0.2, 16), new THREE.MeshStandardMaterial({ color: 0x8a5a20, roughness: 0.5 }));
+  cap.position.set(x, y + r * 0.88, z); cap.userData.y0 = y + r * 0.88; scene.add(cap); lanterns.push(cap);
+}
+const lanternLight = new THREE.PointLight(0xff9a3c, 11, 16, 1.8); lanternLight.position.set(-2.6, 3.6, 2.2); scene.add(lanternLight);
+const lanternLight2 = new THREE.PointLight(0xff6a4a, 8, 16, 1.8); lanternLight2.position.set(2.8, 3.2, 1.6); scene.add(lanternLight2);
+// 飘雪
+const SNOW_N = 420, snowPos = new Float32Array(SNOW_N * 3), snowSpd = new Float32Array(SNOW_N);
+for (let i = 0; i < SNOW_N; i++) { snowPos[i*3] = (Math.random() - 0.5) * 13; snowPos[i*3+1] = Math.random() * 8; snowPos[i*3+2] = -4 + Math.random() * 7; snowSpd[i] = 0.22 + Math.random() * 0.4; }
+const snowGeo = new THREE.BufferGeometry();
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3).setUsage(THREE.DynamicDrawUsage));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.05, transparent: true, opacity: 0.85, depthWrite: false }));
+snow.frustumCulled = false; snow.renderOrder = 3; scene.add(snow);
+/* ───────────────────────── iOS 无振动的替代反馈：画面微震 + 碎裂粒子冲击 ───────────────────────── */
+let shakeAmp = 0;
+function kick(a) { shakeAmp = Math.min(0.085, shakeAmp + a); }        // 画面微震（安卓另有 navigator.vibrate）
+const BURST_N = 360, burstPos = new Float32Array(BURST_N * 3), burstVel = new Float32Array(BURST_N * 3),
+      burstCol = new Float32Array(BURST_N * 3), burstLife = new Float32Array(BURST_N);
+burstPos.fill(-99);
+const burstGeo = new THREE.BufferGeometry();
+burstGeo.setAttribute('position', new THREE.BufferAttribute(burstPos, 3).setUsage(THREE.DynamicDrawUsage));
+burstGeo.setAttribute('color', new THREE.BufferAttribute(burstCol, 3).setUsage(THREE.DynamicDrawUsage));
+const burstPts = new THREE.Points(burstGeo, new THREE.PointsMaterial({ size: 0.075, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }));
+burstPts.frustumCulled = false; burstPts.renderOrder = 4; scene.add(burstPts);
+let burstHead = 0;
+function spawnBurst(x, y, z, hex, n = 26, speed = 1.6) {
+  const c = new THREE.Color(hex);
+  for (let k = 0; k < n; k++) {
+    const i = burstHead; burstHead = (burstHead + 1) % BURST_N;
+    burstPos[i*3] = x; burstPos[i*3+1] = y; burstPos[i*3+2] = z;
+    const th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1), sp = speed * (0.4 + Math.random());
+    burstVel[i*3] = Math.sin(ph) * Math.cos(th) * sp; burstVel[i*3+1] = Math.abs(Math.cos(ph)) * sp * 0.9 + 0.5; burstVel[i*3+2] = Math.sin(ph) * Math.sin(th) * sp;
+    const w = 0.75 + Math.random() * 0.45;
+    burstCol[i*3] = Math.min(1, c.r * w + 0.25); burstCol[i*3+1] = Math.min(1, c.g * w + 0.18); burstCol[i*3+2] = Math.min(1, c.b * w + 0.1);
+    burstLife[i] = 0.55 + Math.random() * 0.5;
+  }
+  burstGeo.attributes.color.needsUpdate = true;
+}
+function ambTick(dt, now) {
+  for (let i = 0; i < SNOW_N; i++) {
+    snowPos[i*3+1] -= snowSpd[i] * dt; snowPos[i*3] += Math.sin(now / 900 + i) * 0.12 * dt;
+    if (snowPos[i*3+1] < 0) { snowPos[i*3+1] = 8; snowPos[i*3] = (Math.random() - 0.5) * 13; }
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+  for (let i = 0; i < lanterns.length; i++) lanterns[i].position.y = lanterns[i].userData.y0 + Math.sin(now / 1400 + i * 1.7) * 0.07;
+  lanternLight.intensity = 10.5 + Math.sin(now / 300) * 3 + Math.sin(now / 97) * 1.6;   // 灯火微微跳动
+  for (let i = 0; i < BURST_N; i++) {
+    if (burstLife[i] <= 0) continue;
+    burstLife[i] -= dt;
+    if (burstLife[i] <= 0) { burstPos[i*3+1] = -99; continue; }
+    burstVel[i*3+1] -= 5.5 * dt;
+    burstPos[i*3] += burstVel[i*3] * dt; burstPos[i*3+1] += burstVel[i*3+1] * dt; burstPos[i*3+2] += burstVel[i*3+2] * dt;
+    if (burstPos[i*3+1] < 0.02) { burstPos[i*3+1] = 0.02; burstVel[i*3+1] *= -0.35; }
+  }
+  burstGeo.attributes.position.needsUpdate = true;
+}
+
 
 /* ───────────────────────── 建模：二十面球细分 + 小熊外形 ───────────────────────── */
 function icosphere(level) {
@@ -991,7 +1107,16 @@ const sfx = (() => {
       ctx = null; wet = null; squish = null; filter = null; quietUntil = 0;
       init(); if (ctx.state !== 'running') ctx.resume();
     },
-    crack(count, snapped) {             // 蜡壳开裂：几下很短的高频“咔”，掉壳时更响一点
+    thump(strength = 1) {               // 低频砰声：iOS 没振动，靠耳朵“感觉”到冲击
+      if (!on || !ctx) return;
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+      o.type = 'sine'; o.frequency.setValueAtTime(96, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.16);
+      f.type = 'lowpass'; f.frequency.value = 320;
+      g.gain.setValueAtTime(0.55 * strength, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      o.connect(f).connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.22);
+    },
+    crack(count, snapped) {
+      if (snapped || count >= 4) this.thump(snapped ? 1 : 0.55);             // 蜡壳开裂：几下很短的高频“咔”，掉壳时更响一点
       if (!on || !ctx) return;
       if (kit === 'soap' && bufs.soap) {                // 肥皂：一粒粒碎开的碎响，很短、很密（粉珠 / 蓝珠 / 积木用的是下面原来合成的声音）
         const t = ctx.currentTime; if (t - lastGrain < 0.03) return; lastGrain = t;
@@ -1096,8 +1221,15 @@ function frame(now) {
   if (!playing) { last = now; requestAnimationFrame(frame); return; }      // 在首页时不模拟、不渲染
   const dt = Math.min((now - last) / 1000, 1 / 30); last = now;
   if (!window.__manual) advance(dt);        // __manual：自动测试时由脚本自己一步步推进，不受浏览器给后台标签页降速的影响
-  controls.update(); hintTick(now);
-  renderer.render(scene, camera);
+  controls.update(); hintTick(now); ambTick(dt, now);
+  if (shakeAmp > 0.0006) {                       // iOS 没有振动 API：画面微震补足手感
+    const px = camera.position.x, py = camera.position.y;
+    camera.position.x += (Math.random() - 0.5) * 2 * shakeAmp;
+    camera.position.y += (Math.random() - 0.5) * 2 * shakeAmp;
+    renderer.render(scene, camera);
+    camera.position.x = px; camera.position.y = py;
+    shakeAmp *= Math.exp(-11 * dt);
+  } else renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 function advance(dt) {
@@ -1725,8 +1857,8 @@ function waxReset() {
   waxUse(TOYS[toyName].waxSeeds ? (TOYS[toyName].wset ||= waxCustom(TOYS[toyName].waxSeeds())) : WSET.def); WR.p = null; WR.A = 0;
   shellBuild(TOYS[toyName]); shellMat.color.set(TOYS[toyName].shellColor || 0xfffaf5);
   const clear = TOYS[toyName].clear || 0;
-  if (coarse) { shellMat.transmission = clear; shellMat.roughness = clear ? 0.34 : 0.3; }      // 手机：半透明的壳也用和电脑一样的磨砂透光（不透明的壳不开，省一遍渲染）
-  else { shellMat.transmission = clear || 0.12; shellMat.roughness = clear ? 0.34 : 0.3; }
+  if (coarse) { shellMat.transmission = clear; shellMat.roughness = clear ? 0.07 : 0.3; }      // 手机：半透明的壳也用和电脑一样的磨砂透光（不透明的壳不开，省一遍渲染）
+  else { shellMat.transmission = clear || 0.12; shellMat.roughness = clear ? 0.07 : 0.3; shellMat.thickness = clear ? 0.04 : 0.1; }
   shellMat.needsUpdate = true;
   for (let k = 0; k < 256; k++) { waxSt[k*4] = 0; waxSt[k*4+3] = 255; }
   const bare = TOYS[toyName].bare;
@@ -1763,7 +1895,10 @@ function waxUpdate(dt) {
     if (waxSt[s*4] === 0 && plHit[shardPlate[s]] && !(radial && WR.p && WR.ang[s] > WR.A + 0.55)) { waxSt[s*4] = 128; cracked++; }
   }
   const down = fingers.length > 0;          // 只有手指按在上面（往下按）的时候才出声；松手以后泥回弹、碎蜡挪动都不响
-  if (cracked || shattered) { if (down) sfx.crack(cracked + shattered, shattered > 0); }
+  if (cracked || shattered) { if (down) sfx.crack(cracked + shattered, shattered > 0);
+    kick(shattered ? 0.045 : 0.02);
+    spawnBurst(pos[devMaxV*3], pos[devMaxV*3+1], pos[devMaxV*3+2], 0xffc46b, shattered ? 34 : 16, shattered ? 2.0 : 1.3);
+    if (shattered && navigator.vibrate) navigator.vibrate(24); }
   else if (grind > 1.8) { if (down) sfx.crack(1, false); grind = 0; }      // 没有新裂的：碎蜡被挤动累积到一定量，响一下
   if (cracked || shattered) grind = 0;
   shellUpdate();
@@ -2845,14 +2980,16 @@ function yolkAbsorb(dt, act) {
 }
 function yolkClear() {               // 换到别的捏捏时：洞、内胆、体积缩放都清掉
   for (const h of faceU.holes.value) h.set(0, 0, 1, 2);
-  volScale = 1; yolkIn.visible = false;
+  volScale = 1; yolkIn.visible = false; if (typeof tangCore !== 'undefined') tangCore.visible = false;
   stain.fill(0); stainAny = false; geo.attributes.stain.needsUpdate = true;
 }
 function yolkReset() {
   dirGridBuild(); fluidProfile('yolk'); yolkClear(); yolkIn.visible = true;
   const j = TOYS[toyName].juice || { color: 0xffa51f, atten: 0xff8a00, stain: [1.0, 0.36, 0.02] };      // 每只爆浆捏捏的浆颜色不一样
   if (j.fluid) fluidProfile(j.fluid);      // 有的浆不是稀的（芒果里是奶油）
-  slimeMat.color.set(j.color); slimeMat.attenuationColor.set(j.atten); yolkIn.material.color.set(j.color); faceU.stainCol.value.set(...j.stain);
+  slimeMat.color.set(j.color); slimeMat.attenuationColor.set(j.atten); yolkIn.material.color.set(j.inner || j.color); faceU.stainCol.value.set(...j.stain);
+  slimeMat.transmission = coarse ? 0 : (j.trans ?? 0.22); yolkIn.material.transmission = coarse ? 0 : (j.innerTrans ?? 0.15); yolkIn.material.needsUpdate = true;
+  if (TOYS[toyName].core) tangCoreBuild(TOYS[toyName].core); else tangCore.visible = false;
   YOLK.left = YOLK.total; YOLK.absorbed = 0; YOLK.sip = 0; YOLK.holes.length = 0; YOLK.acc = 0; YOLK.wait = 0; SL.n = 0; sv.fill(0); bondJ.fill(-1); slimeAcc = 0; slimeGeo.setDrawRange(0, 0);
 }
 function yolkUpdate(dt) {
@@ -2923,6 +3060,7 @@ function applyFeel() {            // 有自带手感的捏捏（史莱姆）用�
   skin.transparent = !!toy.glass; skin.opacity = toy.glass || 1;
   skin.side = toy.yolk || toy.fizz ? THREE.DoubleSide : THREE.FrontSide;
   skin.envMapIntensity = toy.shine || 1;
+  skin.attenuationColor.set(toy.atten || 0xffffff); skin.attenuationDistance = toy.attenDist || Infinity;
   skin.clippingPlanes = toy.fizz ? [fizzPlane] : null;        // 碳酸袋子：水只画到液面
   skin.polygonOffset = !!toy.fizz; skin.polygonOffsetFactor = -6; skin.polygonOffsetUnits = -6;      // 袋底和托盘几乎贴在同一个平面上，不错开一点就会互相抢着画，看起来像一片乱动的波纹      // 咸鸭蛋破了以后要能从洞里看到黏土的内壁
   skin.needsUpdate = true;
@@ -2935,25 +3073,111 @@ const EGG_FEEL = { kShape: 300, damp: 40, vol: 1.0, spread: 0.24, plastic: 9, yi
 const CLAY_LOOK = { roughness: 0.88, clearcoat: 0, sheen: 0.25 };
 
 // ── 脆皮糖葫芦（基于 online-squishy-model MIT 引擎改造）──
-function tanghuluShape(x,y,z){
-  const az=Math.atan2(x,z);
-  const bump=0.70+0.30*Math.pow(0.5+0.5*Math.cos(y*Math.PI*5),0.7); // 5颗果子凸起
-  const taper=1-0.10*Math.pow(Math.abs(y),3);
-  const R=0.56*bump*taper;
-  return [x*R, y*1.62, z*R, y, az];
+// 换口味不只是换颜色：每种果子有自己的外形、果肉贴图、内芯和流浆。
+// 糖壳统一是透明琥珀色，透过糖壳看到的是果子本身。
+const TANG_Y = { haw: 1.62, berry: 1.62, orange: 1.54, grape: 1.58, green: 1.70 };
+const tangYPos = (y, kind) => Math.sign(y) * TANG_Y[kind] * (1.16 * Math.abs(y) - 0.16 * Math.pow(Math.abs(y), 4));   // 端部压平，果子头尾圆润不尖
+function tangShapeOf(kind) {
+  return (x, y, z) => {
+    const az = Math.atan2(x, z);
+    const band = 0.5 + 0.5 * Math.cos(y * Math.PI * 5);              // 5 颗果子
+    const ph = ((y + 1) % 0.4) / 0.4 * 2 - 1;                        // 单颗果子内位置：-1 底缝 … 0 果心 … 1 顶缝
+    let bump = 0.70 + 0.30 * Math.pow(band, kind === 'grape' || kind === 'green' ? 0.9 : 0.7);
+    let R = 0.56, lobe = 1;
+    if (kind === 'berry') { R = 0.58; bump *= 0.80 + 0.20 * ((ph + 1) / 2); }        // 草莓：上宽下尖
+    else if (kind === 'orange') { R = 0.61; lobe = 1 + 0.038 * Math.cos(az * 10); }  // 橘子：更扁更宽，10 瓣的棱
+    else if (kind === 'grape') { R = 0.60; }                                          // 葡萄：圆润饱满
+    else if (kind === 'green') { R = 0.53; }                                          // 青提：椭圆细长
+    const taper = 1 - 0.10 * Math.pow(Math.abs(y), 3);
+    const r = R * bump * taper * lobe;
+    return [x * r, tangYPos(y, kind), z * r, y, az, ph];
+  };
 }
-function makeTangTex(base,deep,seed){ return () => bakeTex(768,seed,(dx,dy,dz)=>{
-  const q=tanghuluShape(dx,dy,dz), band=0.5+0.5*Math.cos(dy*Math.PI*5);
-  const k=0.55+0.45*band, sp=Math.sin(q[4]*23+dy*40)*Math.sin(dy*90);
-  const ses=sp>0.965?1:0;
-  return [base[0]*k*(1-ses)+245*ses, base[1]*k*(1-ses)+230*ses, base[2]*k*(1-ses)+190*ses];
-});}
-const TANG_FLAVORS={
-  tanghulu:{shape:tanghuluShape,face:makeTangTex([196,16,30],[140,10,20],77),wax:true,yolk:true,shellColor:0xffe3ba,clear:0.85,shellT:0.05,crackAt:0.07,juice:{color:0xc21425,atten:0x8f0a18,stain:[0.6,0.05,0.08]},tint:[0.82,0.72,0.68],feel:EGG_FEEL,look:CLAY_LOOK},
-  tangBerry:{shape:tanghuluShape,face:makeTangTex([240,80,110],[170,30,70],91),wax:true,yolk:true,shellColor:0xffc46b,clear:0.85,shellT:0.05,crackAt:0.07,juice:{color:0xe5487a,atten:0xb02a55,stain:[0.7,0.15,0.3]},tint:[0.95,0.85,0.8],feel:EGG_FEEL,look:CLAY_LOOK},
-  tangOrange:{shape:tanghuluShape,face:makeTangTex([248,140,30],[200,90,10],103),wax:true,yolk:true,shellColor:0xffd27a,clear:0.85,shellT:0.05,crackAt:0.07,juice:{color:0xf58a12,atten:0xc96a05,stain:[0.8,0.35,0.05]},tint:[0.95,0.88,0.75],feel:EGG_FEEL,look:CLAY_LOOK},
-  tangGrape:{shape:tanghuluShape,face:makeTangTex([110,60,180],[60,25,120],117),wax:true,yolk:true,shellColor:0xd9b8ff,clear:0.85,shellT:0.05,crackAt:0.07,juice:{color:0x6d35b8,atten:0x4a1f85,stain:[0.35,0.15,0.6]},tint:[0.9,0.85,0.95],feel:EGG_FEEL,look:CLAY_LOOK},
-  tangGreen:{shape:tanghuluShape,face:makeTangTex([140,205,80],[80,150,45],131),wax:true,yolk:true,shellColor:0xe8ffb0,clear:0.85,shellT:0.05,crackAt:0.07,juice:{color:0x7fc94a,atten:0x549c2a,stain:[0.35,0.65,0.2]},tint:[0.9,0.95,0.8],feel:EGG_FEEL,look:CLAY_LOOK},
+const tangMix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const tangHash = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v); };
+function tangTexOf(kind, seed) {
+  return () => bakeTex(1024, seed, (dx, dy, dz) => {
+    const az = Math.atan2(dx, dz), ph = ((dy + 1) % 0.4) / 0.4 * 2 - 1;
+    const band = 0.5 + 0.5 * Math.cos(dy * Math.PI * 5);
+    const groove = Math.pow(1 - band, 2);                            // 果子之间的缝，暗一点
+    const n = tangHash(dx, dy, dz);
+    if (kind === 'haw') {                                            // 山楂：深红果皮 + 浅色果点，缝里透出奶黄果肉
+      let c = tangMix([94, 2, 10], [156, 10, 20], 0.35 + 0.65 * band);
+      if (n > 0.93) c = tangMix(c, [246, 214, 160], 0.75);           // 果皮上的浅色小点
+      if (groove > 0.85) c = tangMix(c, [243, 217, 164], (groove - 0.85) * 1.8);   // 缝里露果肉
+      return c;
+    }
+    if (kind === 'berry') {                                          // 草莓：粉红果肉 + 一颗颗籽陷在小窝里 + 顶部绿萼
+      if (dy > 0.90 && Math.cos(az * 5) > -0.2) return tangMix([52, 140, 62], [92, 178, 84], n);   // 绿萼片
+      let c = tangMix([186, 20, 46], [224, 62, 86], 0.3 + 0.7 * ((ph + 1) / 2));  // 越靠上越粉
+      const rv = (ph + 1) * 2.5, row = Math.floor(rv);
+      const u = (az / 6.2832 + 0.5) * 16 + (row % 2) * 0.5;
+      const du = Math.abs(u - Math.floor(u) - 0.5), dv = Math.abs(rv - row - 0.5);
+      const d = Math.hypot(du * 1.5, dv * 2.4);
+      if (Math.abs(ph) < 0.88 && d < 0.17) return [252, 226, 140];   // 籽
+      if (Math.abs(ph) < 0.88 && d < 0.32) c = tangMix(c, [176, 36, 62], 0.55);     // 籽窝的阴影
+      if (groove > 0.75) c = tangMix(c, [255, 205, 205], (groove - 0.75) * 1.4);    // 缝里露 pale 果肉
+      return c;
+    }
+    if (kind === 'orange') {                                         // 橘子：10 瓣果肉 + 白色橘络 + 汁胞颗粒
+      const u = (az / 6.2832 + 0.5) * 10, du = Math.abs(u - Math.floor(u) - 0.5);
+      if (du > 0.455) return [255, 246, 226];                        // 瓣与瓣之间的白络
+      if (groove > 0.78) return tangMix([255, 170, 60], [255, 246, 226], (groove - 0.78) * 3);  // 缝里白瓤
+      const ves = 0.5 + 0.5 * Math.sin(az * 110 + ph * 26) * Math.sin(ph * 46 + az * 8);        // 汁胞
+      let c = tangMix([248, 128, 18], [255, 176, 64], ves);
+      if (n > 0.96) c = tangMix(c, [255, 220, 150], 0.6);            // 汁胞高光点
+      return c;
+    }
+    if (kind === 'grape') {                                          // 葡萄：紫皮 + 一层果粉（白霜），半透明
+      let c = tangMix([52, 14, 96], [98, 40, 152], 0.3 + 0.7 * band);
+      const bloom = 0.5 + 0.5 * Math.sin(dx * 6 + dy * 9) * Math.sin(dz * 7 - dy * 5);
+      if (bloom > 0.62) c = tangMix(c, [206, 190, 232], (bloom - 0.62) * 1.1);      // 果粉
+      if (groove > 0.75) c = tangMix(c, [216, 230, 184], (groove - 0.75) * 1.2);    // 缝里露青白果肉
+      return c;
+    }
+    // 青提：黄绿果皮 + 纵向浅纹 + 果粉，半透明
+    let c = tangMix([84, 152, 32], [142, 198, 64], 0.3 + 0.7 * band);
+    const vein = Math.pow(0.5 + 0.5 * Math.cos(az * 24), 8);
+    c = tangMix(c, [232, 248, 190], vein * 0.5);                     // 纵纹
+    const bloom = 0.5 + 0.5 * Math.sin(dx * 7 - dy * 8) * Math.sin(dz * 6 + dy * 6);
+    if (bloom > 0.66) c = tangMix(c, [240, 250, 214], (bloom - 0.66) * 0.9);
+    if (groove > 0.75) c = tangMix(c, [228, 242, 184], (groove - 0.75) * 1.2);
+    return c;
+  });
+}
+// 内芯细节：破口时能看到果核/籽/白瓤。静止位置，跟着整串走（形变时不单独跟随，破口处足够看）
+const tangCore = new THREE.Group(); tangCore.visible = false; scene.add(tangCore);
+function tangCoreBuild(kind) {
+  while (tangCore.children.length) { const m = tangCore.children.pop(); m.geometry.dispose(); m.material.dispose(); }
+  const Y = TANG_Y[kind], centers = [-0.8, -0.4, 0, 0.4, 0.8].map(c => tangYPos(c, kind) + Y);
+  const mat = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.4 });
+  const add = (geo, c, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = new THREE.Mesh(geo, mat(c)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); tangCore.add(m); };
+  if (kind === 'haw') for (const y of centers) add(new THREE.SphereGeometry(1, 20, 16), 0x8a5a30, 0, y, 0, 0.10, 0.17, 0.10);            // 山楂核
+  else if (kind === 'berry') for (const y of centers) add(new THREE.SphereGeometry(1, 20, 16), 0xfff0e2, 0, y, 0, 0.13, 0.24, 0.13);   // 草莓白芯
+  else if (kind === 'orange') {
+    add(new THREE.CylinderGeometry(0.075, 0.075, Y * 2, 16), 0xfff6e0, 0, Y, 0);                                                      // 中央白瓤柱
+    for (const gy of [-0.6, -0.2, 0.2, 0.6]) add(new THREE.CylinderGeometry(0.30, 0.30, 0.035, 28), 0xfff2d8, 0, tangYPos(gy, kind) + Y, 0);                       // 瓣间白膜
+  }
+  else for (const y of centers) for (const sx of [-1, 1]) add(new THREE.SphereGeometry(1, 16, 12), kind === 'grape' ? 0xe8ddc0 : 0xf2ecc8, sx * 0.09, y, 0, 0.055, 0.10, 0.055);  // 葡萄/青提籽
+  tangCore.visible = true;
+}
+const TANG_SHELL = 0xfff3e0;   // 近透明，只带一点琥珀   // 糖壳统一透明琥珀色
+const TANG_FLAVORS = {
+  tanghulu:  { shape: tangShapeOf('haw'),    face: tangTexOf('haw', 77),    wax: true, yolk: true, shellColor: TANG_SHELL, clear: 0.92, shellT: 0.05, crackAt: 0.07, core: 'haw',
+               juice: { color: 0xc21425, atten: 0x8f0a18, stain: [0.6, 0.05, 0.08], inner: 0xf3d9a4, trans: 0.12 },
+               tint: [0.82, 0.72, 0.68], feel: EGG_FEEL, look: { roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25, sheen: 0.2 } },
+  tangBerry: { shape: tangShapeOf('berry'),  face: tangTexOf('berry', 91),  wax: true, yolk: true, shellColor: TANG_SHELL, clear: 0.92, shellT: 0.05, crackAt: 0.07, core: 'berry',
+               juice: { color: 0xe5487a, atten: 0xb02a55, stain: [0.7, 0.15, 0.3], inner: 0xffd9de, trans: 0.18 },
+               tint: [0.95, 0.85, 0.8], feel: EGG_FEEL, look: { roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.3, sheen: 0.3 } },
+  tangOrange:{ shape: tangShapeOf('orange'), face: tangTexOf('orange', 103), wax: true, yolk: true, shellColor: TANG_SHELL, clear: 0.92, shellT: 0.05, crackAt: 0.07, core: 'orange',
+               juice: { color: 0xf58a12, atten: 0xc96a05, stain: [0.8, 0.35, 0.05], inner: 0xffa63d, trans: 0.25 },
+               tint: [0.95, 0.88, 0.75], feel: EGG_FEEL, look: { roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4, sheen: 0.4 } },
+  tangGrape: { shape: tangShapeOf('grape'),  face: tangTexOf('grape', 117), wax: true, yolk: true, shellColor: TANG_SHELL, clear: 0.92, shellT: 0.05, crackAt: 0.07, core: 'grape', atten: 0x5a289e, attenDist: 0.45,
+               juice: { color: 0x6d35b8, atten: 0x4a1f85, stain: [0.35, 0.15, 0.6], inner: 0xd8e6b8, trans: 0.35 },
+               tint: [0.9, 0.85, 0.95], feel: EGG_FEEL, look: { roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.1, transmission: 0, thickness: 0.5, ior: 1.38 } },
+  tangGreen: { shape: tangShapeOf('green'),  face: tangTexOf('green', 131), wax: true, yolk: true, shellColor: TANG_SHELL, clear: 0.92, shellT: 0.05, crackAt: 0.07, core: 'green', atten: 0x6ab03a, attenDist: 0.5,
+               juice: { color: 0x7fc94a, atten: 0x549c2a, stain: [0.35, 0.65, 0.2], inner: 0xe4f2b8, trans: 0.4 },
+               tint: [0.9, 0.95, 0.8], feel: EGG_FEEL, look: { roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.1, transmission: 0, thickness: 0.5, ior: 1.38 } },
 };
 
 const TOYS = { ...TANG_FLAVORS,
@@ -3128,9 +3352,10 @@ document.getElementById('back').onclick = () => {
   playing = false; document.body.classList.remove('playing'); hintStop();
 };
 
-let __cnt=0; canvas.addEventListener('pointerdown',()=>{__cnt++;document.getElementById('cnt').textContent='捏了 '+__cnt+' 下'; if(navigator.vibrate)navigator.vibrate(18);});
-for(const b of document.querySelectorAll('#flavors button')) b.onclick=()=>{loadToy(b.dataset.fl);camera.position.set(0,2.0,9.8);controls.target.set(0,0.75,0);controls.update();};
-enterToy({dataset:{toy:'tanghulu',name:'脆皮糖葫芦 · 捏碎它！'}}); camera.position.set(0,2.0,9.8); controls.target.set(0,0.75,0); controls.update();
+let __cnt=0; canvas.addEventListener('pointerdown',()=>{__cnt++;document.getElementById('cnt').textContent='捏了 '+__cnt+' 下'; if(navigator.vibrate)navigator.vibrate(18); kick(0.022);
+  if (__cnt % 10 === 0) { kick(0.07); sfx.thump(1.2); spawnBurst(0, 2.2, 0.6, 0xffd166, 70, 2.6); if(navigator.vibrate)navigator.vibrate([30,40,30]); }});
+for(const b of document.querySelectorAll('#flavors button')) b.onclick=()=>{document.querySelectorAll('#flavors button').forEach(x=>x.classList.toggle('on',x===b));loadToy(b.dataset.fl);camera.position.set(0,1.95,8.7);controls.target.set(0,0.75,0);controls.update();};
+const __fl = new URLSearchParams(location.search).get('fl'); enterToy({dataset:{toy:(__fl && TOYS[__fl] && __fl.startsWith('tang')) ? __fl : 'tanghulu',name:'脆皮糖葫芦 · 捏碎它！'}}); camera.position.set(0,1.95,8.7); controls.target.set(0,0.75,0); controls.update();
 
 requestAnimationFrame(frame);
 window.__loaded = true;
