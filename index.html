@@ -51,7 +51,7 @@ const camera=new THREE.PerspectiveCamera(40,1,0.1,60); camera.position.set(0,0.1
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;
-  camera.position.z=camera.aspect<0.62?9.6:8.6;camera.updateProjectionMatrix();}
+  camera.position.z=camera.aspect<0.62?10.15:9.1;camera.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 
 scene.add(new THREE.HemisphereLight(0xffe6c4,0x2a1745,0.35));
@@ -70,46 +70,46 @@ function speckle(g,w,h,n,cols,rMin,rMax,aMax){for(let i=0;i<n;i++){g.globalAlpha
 function vgrad(g,w,h,stops){const gr=g.createLinearGradient(0,0,0,h);for(const[o,c]of stops)gr.addColorStop(o,c);g.fillStyle=gr;g.fillRect(0,0,w,h);}
 
 const FLAVORS={
- haw:{name:'山楂',juice:0xb3122a,fleshCol:0xf3d9a4,chunk:0xe3c184,seed:0x7a4a22,
+ haw:{name:'山楂',juice:0xb3122a,fleshCol:0xd99a44,chunk:0xc98536,seed:0x6e3f16,
   skin(g,w,h){vgrad(g,w,h,[[0,'#56060e'],[0.35,'#7d0a14'],[0.62,'#96121c'],[1,'#4c050c']]);
     speckle(g,w,h,2600,['#5d050c','#d63a34','#8f0f18','#e86a52'],0.6,2.4,0.35);
     speckle(g,w,h,700,['#f2d9a8','#e8c890'],0.5,1.3,0.5);           // 浅色果点
     speckle(g,w,h,140,['#4a040a'],2,5,0.25);},
-  flesh(g,w,h){vgrad(g,w,h,[[0,'#ecd096'],[0.5,'#e3c184'],[1,'#d4ac68']]);
+  flesh(g,w,h){vgrad(g,w,h,[[0,'#eebd72'],[0.5,'#dda04c'],[1,'#c07c2e']]);
     for(let i=0;i<260;i++){g.strokeStyle=`rgba(196,150,80,${R(0.08,0.3)})`;g.lineWidth=R(0.6,2);
       const x=R(0,w),y=R(0,h);g.beginPath();g.moveTo(x,y);g.lineTo(x+R(-14,14),y+R(18,60));g.stroke();}
-    speckle(g,w,h,500,['#fff3d0','#dcb878'],0.6,2.2,0.4);}},
- berry:{name:'草莓',juice:0xe02850,fleshCol:0xf6b8c4,chunk:0xef8aa4,seed:0xf2e2a0,
+    speckle(g,w,h,900,['#c4503a','#a86a28','#e8b96a'],0.6,2.6,0.5);}},
+ berry:{name:'草莓',juice:0xe02850,fleshCol:0xe85d7d,chunk:0xd94a68,seed:0xd8b878,
   skin(g,w,h){vgrad(g,w,h,[[0,'#9c0e2c'],[0.45,'#c41438'],[1,'#840a26']]);
     speckle(g,w,h,1600,['#8f0c28','#f2567a','#d81f48'],0.6,2.2,0.3);
     for(let rI=0;rI<13;rI++)for(let cI=0;cI<17;cI++){const x=(cI+(rI%2)*0.5)/17*w+R(-4,4),y=(rI+0.5)/13*h+R(-4,4);
       g.fillStyle='rgba(120,8,32,0.55)';g.beginPath();g.ellipse(x,y,5.5,8,0,0,7);g.fill();      // 籽窝
       g.fillStyle='#f6e3a1';g.beginPath();g.ellipse(x,y+0.5,2.6,4.2,0,0,7);g.fill();}          // 籽
   },
-  flesh(g,w,h){vgrad(g,w,h,[[0,'#f9d3da'],[0.5,'#f4aebc'],[1,'#ee8aa2']]);
+  flesh(g,w,h){vgrad(g,w,h,[[0,'#f49ab0'],[0.5,'#ec6d8c'],[1,'#d63a5c']]);
     for(let i=0;i<200;i++){g.strokeStyle=`rgba(255,240,242,${R(0.15,0.45)})`;g.lineWidth=R(1,3);
       const x=w/2+R(-w/2,w/2),y=R(0,h);g.beginPath();g.moveTo(w/2,h*0.15);g.lineTo(x,y);g.stroke();}
-    speckle(g,w,h,600,['#fff0f2','#e87896'],0.6,2,0.4);}},
- orange:{name:'橘子',juice:0xf5820a,fleshCol:0xffb84d,chunk:0xffa63d,seed:0xf5ead0,
+    speckle(g,w,h,900,['#c42a4e','#f28aa0','#e85d7d'],0.6,2.4,0.5);}},
+ orange:{name:'橘子',juice:0xf5820a,fleshCol:0xf59a1e,chunk:0xee7d06,seed:0xc9a86a,
   skin(g,w,h){vgrad(g,w,h,[[0,'#e56e04'],[0.5,'#f5820a'],[1,'#d95f02']]);
     speckle(g,w,h,5200,['#c45302','#ffa63d','#e56e04','#ffb84d'],0.7,2.6,0.4);   // 油胞
     speckle(g,w,h,300,['#fff0d8'],0.5,1.2,0.35);},
-  flesh(g,w,h){vgrad(g,w,h,[[0,'#ffb84d'],[1,'#f5820a']]);
+  flesh(g,w,h){vgrad(g,w,h,[[0,'#f7a832'],[1,'#e87604']]);
     for(let s=0;s<10;s++){const x=s/10*w;g.fillStyle='rgba(255,246,226,0.9)';g.fillRect(x-3,0,6,h);} // 瓣膜
     for(let i=0;i<1500;i++){g.globalAlpha=R(0.15,0.5);g.fillStyle=i%2?'#ffd98a':'#f79c1e';
       g.beginPath();g.ellipse(R(0,w),R(0,h),R(1.5,4),R(4,10),0,0,7);g.fill();}g.globalAlpha=1;}}, // 汁胞
- grape:{name:'葡萄',juice:0x7a2ea8,fleshCol:0xdce8bc,chunk:0xc4d89a,seed:0x8a6a3a,
+ grape:{name:'葡萄',juice:0x7a2ea8,fleshCol:0xaec97e,chunk:0x93b864,seed:0x6e4a20,
   skin(g,w,h){vgrad(g,w,h,[[0,'#3c1470'],[0.5,'#5a2496'],[1,'#2e0f58']]);
     speckle(g,w,h,1800,['#2a0d4e','#7a3eb8','#4a1c82'],0.7,2.6,0.35);
     speckle(g,w,h,900,['#cfc0e8','#e4dcf4'],1.5,6,0.16);},               // 果粉
-  flesh(g,w,h){vgrad(g,w,h,[[0,'#eef3d4'],[0.5,'#dce8bc'],[1,'#c8dc9e']]);
-    speckle(g,w,h,800,['#ffffff','#b8d088'],0.8,3,0.45);}},
- green:{name:'青提',juice:0x9ac83a,fleshCol:0xe4f0bc,chunk:0xd2e8a2,seed:0xa8b878,
+  flesh(g,w,h){vgrad(g,w,h,[[0,'#d2e2a4'],[0.5,'#b5d184'],[1,'#8fb45e']]);
+    speckle(g,w,h,1000,['#8a5aa8','#7a9c4c','#c8dc9e'],0.8,3.4,0.5);}},
+ green:{name:'青提',juice:0x9ac83a,fleshCol:0xa8d45e,chunk:0x86bc3e,seed:0x8a6a34,
   skin(g,w,h){vgrad(g,w,h,[[0,'#7ab02e'],[0.5,'#9ac83a'],[1,'#689c26']]);
     speckle(g,w,h,1600,['#5c8c22','#b8dc62','#86bc38'],0.7,2.6,0.35);
     speckle(g,w,h,700,['#eef6d8','#f6fae6'],1.5,6,0.15);},
-  flesh(g,w,h){vgrad(g,w,h,[[0,'#f2f7d8'],[0.5,'#e4f0bc'],[1,'#d2e8a2']]);
-    speckle(g,w,h,800,['#ffffff','#c2dc8e'],0.8,3,0.45);}},
+  flesh(g,w,h){vgrad(g,w,h,[[0,'#cde88e'],[0.5,'#a8d45e'],[1,'#7fb43a']]);
+    speckle(g,w,h,1000,['#5c8c26','#c8e88a','#86bc3e'],0.8,3.2,0.5);}},
 };
 
 /* 果形：lathe 剖面 [半径, y]，真实比例 */
@@ -200,7 +200,7 @@ stick.castShadow=true;
 /* ---------- 一串果子 ---------- */
 const skewer=new THREE.Group();skewer.rotation.z=-0.045;scene.add(skewer);skewer.add(stick);
 stick.position.y=-0.15;
-const CENTERS=[2.18,1.10,0.02,-1.06,-2.14];
+const CENTERS=[2.30,1.15,0,-1.15,-2.30];
 let fruits=[],debris=[],juicePuddle=null,pressCount=0,curKind='haw';
 
 function sugarCanvas(){const[c,g]=cnv(1024,512);
@@ -232,8 +232,8 @@ function buildFruit(kind,cy){
   const geo=new THREE.LatheGeometry(profile(kind),72);
   // 果肉芯
   const[fc,fg]=cnv(1024,512);F.flesh(fg,1024,512);
-  const flesh=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({map:tex(fc),roughness:0.32,
-    clearcoat:0.7,clearcoatRoughness:0.25,envMapIntensity:0.5}));
+  const flesh=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({map:tex(fc),roughness:0.48,
+    clearcoat:0.35,clearcoatRoughness:0.35,envMapIntensity:0.22}));
   flesh.scale.setScalar(0.94);flesh.castShadow=true;grp.add(flesh);
   // 果核/籽（压碎后露出）
   const seeds=new THREE.Group();
@@ -280,7 +280,7 @@ function buildSkewer(kind){
   if(juicePuddle){scene.remove(juicePuddle);juicePuddle=null;}
 }
 const cntEl=document.getElementById('cnt');
-function updateCnt(){cntEl.textContent=pressCount?`捏了 ${pressCount} 下`:'捏碎它！';}
+function updateCnt(){cntEl.textContent=pressCount?`捏了 ${pressCount} 下`:'点捏 · 拖动旋转';}
 
 /* ---------- 碎片 / 果肉块 / 汁水 ---------- */
 const shardMat=new THREE.MeshPhysicalMaterial({color:0xffd9a0,transparent:true,opacity:0.55,
@@ -290,7 +290,7 @@ function spawnShards(pos,n){for(let i=0;i<n;i++){
   const m=new THREE.Mesh(new THREE.CircleGeometry(s,5),shardMat);
   m.position.copy(pos).add(new THREE.Vector3(R(-0.25,0.25),R(-0.2,0.25),R(0.1,0.45)));
   m.rotation.set(R(0,3),R(0,3),R(0,3));m.castShadow=true;scene.add(m);
-  debris.push({m,v:new THREE.Vector3(R(-0.5,0.5),R(0.1,0.7),R(0.4,1.1)),
+  debris.push({m,v:new THREE.Vector3(R(-0.85,0.85),R(0.25,1.0),R(0.6,1.6)),
     av:new THREE.Vector3(R(-6,6),R(-6,6),R(-6,6)),rest:-3.10+R(0,0.05),flat:true});}}
 function spawnChunks(pos,F,n){const mat=new THREE.MeshPhysicalMaterial({color:F.chunk,roughness:0.35,clearcoat:0.8});
   for(let i=0;i<n;i++){const s=R(0.04,0.11);
@@ -302,7 +302,7 @@ function spawnChunks(pos,F,n){const mat=new THREE.MeshPhysicalMaterial({color:F.
       av:new THREE.Vector3(R(-7,7),R(-7,7),R(-7,7)),rest:-3.12+s*0.5,bounce:0.32});}}
 function spawnJuice(pos,F,n){const mat=new THREE.MeshPhysicalMaterial({color:F.juice,transparent:true,
     opacity:0.82,roughness:0.05,clearcoat:1});
-  for(let i=0;i<n;i++){const s=R(0.018,0.042);
+  for(let i=0;i<n;i++){const s=R(0.026,0.058);
     const m=new THREE.Mesh(new THREE.SphereGeometry(s,12,10),mat);
     m.position.copy(pos).add(new THREE.Vector3(R(-0.35,0.35),R(-0.3,0.25),R(0.2,0.55)));
     m.scale.y=1.5;scene.add(m);
@@ -310,11 +310,11 @@ function spawnJuice(pos,F,n){const mat=new THREE.MeshPhysicalMaterial({color:F.j
       av:new THREE.Vector3(),rest:-3.13,juice:true,F});}}
 function growPuddle(F){if(!juicePuddle){
     juicePuddle=new THREE.Mesh(new THREE.CircleGeometry(1,40),
-      new THREE.MeshPhysicalMaterial({color:F.juice,transparent:true,opacity:0.75,roughness:0.05,clearcoat:1}));
+      new THREE.MeshPhysicalMaterial({color:F.juice,transparent:true,opacity:0.92,roughness:0.05,clearcoat:1}));
     juicePuddle.rotation.x=-Math.PI/2;juicePuddle.position.set(0.15,-3.125,0.55);
     juicePuddle.scale.setScalar(0.25);scene.add(juicePuddle);}
   juicePuddle.material.color.set(F.juice);
-  juicePuddle.scale.setScalar(Math.min(1.45,juicePuddle.scale.x+0.16));}
+  juicePuddle.scale.setScalar(Math.min(1.45,juicePuddle.scale.x+0.24));}
 
 /* ---------- 音效：真实录音颗粒（online-squishy-model MIT） ---------- */
 let actx=null,bufs={};
@@ -324,34 +324,49 @@ function initAudio(){if(actx)return;actx=new(window.AudioContext||window.webkitA
 function grain(name,vol,delay=0){const b=bufs[name];if(!b||!actx)return;
   const m=window.NIE_SOUNDS.meta[name].on,sg=m[Math.random()*m.length|0];
   const src=actx.createBufferSource(),g=actx.createGain();src.buffer=b;
-  src.playbackRate.value=R(0.9,1.18);
+  src.playbackRate.value=R(1.02,1.30);
   const t=actx.currentTime+delay,d=Math.min(sg[1],0.45);
   g.gain.setValueAtTime(vol/Math.max(0.06,sg[2]),t);
   g.gain.exponentialRampToValueAtTime(0.0001,t+d);
-  const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=6500;
+  const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=9500;
   src.connect(f).connect(g).connect(actx.destination);src.start(t,sg[0],d+0.02);}
-const sndCrack=()=>{grain('crack1',0.5);grain('crack2',0.35,0.03);};
-const sndShatter=()=>{grain('shatter',0.55);grain('crack1',0.4,0.05);grain('crack2',0.3,0.12);};
-const sndSquish=()=>{grain('squish',0.6);grain('slime',0.3,0.06);};
-const sndPop=()=>{grain('pop',0.5);grain('squish',0.45,0.04);};
+const sndCrack=()=>{grain('crack1',0.85);grain('crack2',0.6,0.02);grain('crack1',0.4,0.07);};
+const sndShatter=()=>{grain('shatter',0.95);grain('crack1',0.7,0.03);grain('crack2',0.55,0.09);grain('shatter',0.45,0.16);};
+const sndSquish=()=>{grain('squish',0.95);grain('slime',0.55,0.04);grain('pop',0.4,0.10);};
+const sndPop=()=>{grain('pop',0.85);grain('squish',0.7,0.03);grain('crack2',0.35,0.08);};
 
 /* ---------- 按压：真实破碎分层 ---------- */
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
-let downAt=0;
+let downAt=0,downX=0,downY=0,lastX=0,lastY=0,dragging=false,rotY=0,rotVel=0,tiltX=0,pendingHit=null;
+canvas.style.touchAction='none';
 canvas.addEventListener('pointerdown',e=>{
   initAudio();if(actx&&actx.state==='suspended')actx.resume();
+  downAt=performance.now();downX=lastX=e.clientX;downY=lastY=e.clientY;dragging=false;rotVel=0;
   ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(ptr,camera);
   const hits=ray.intersectObjects(fruits.flatMap(f=>f.hit),false);
-  if(!hits.length)return;
-  const hit=hits[0];
-  const f=fruits.find(fr=>fr.hit.includes(hit.object));
-  press(f,hit);
+  pendingHit=hits.length?hits[0]:null;
+  canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);
 });
+canvas.addEventListener('pointermove',e=>{
+  if(!downAt)return;
+  const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+  if(!dragging&&Math.hypot(e.clientX-downX,e.clientY-downY)>9)dragging=true;
+  if(dragging){rotY+=dx*0.014;rotVel=dx*0.014;tiltX=THREE.MathUtils.clamp(tiltX+dy*0.003,-0.16,0.16);}
+});
+function endPointer(e){
+  if(downAt&&!dragging&&pendingHit&&performance.now()-downAt<700){
+    const f=fruits.find(fr=>fr.hit.includes(pendingHit.object));
+    if(f)press(f,pendingHit);
+  }
+  downAt=0;pendingHit=null;dragging=false;
+}
+canvas.addEventListener('pointerup',endPointer);
+canvas.addEventListener('pointercancel',endPointer);
 function press(f,hit){
   const F=FLAVORS[f.kind];
   pressCount++;updateCnt();
-  f.squashV-=5.2;                                   // 压扁回弹
+  f.squashV-=7.4;                                   // 压扁回弹
   if(navigator.vibrate)navigator.vibrate(9);        // 轻微震动，符合捏糖壳
   // 命中点 → 纹理 UV
   const uv=hit.uv||{x:0.5,y:0.55};
@@ -359,30 +374,30 @@ function press(f,hit){
   const wp=hit.point.clone();
   f.stage++;
   if(f.stage===1){                                  // 糖壳裂纹扩散
-    drawCracks(f.sugarCtx,sx,sy,13,150,'rgba(255,255,255,0.92)',2.6);
-    drawCracks(f.sugarCtx,sx,sy,8,90,'rgba(255,220,170,0.8)',1.6);
+    drawCracks(f.sugarCtx,sx,sy,19,200,'rgba(255,255,255,0.92)',2.6);
+    drawCracks(f.sugarCtx,sx,sy,12,130,'rgba(255,220,170,0.8)',1.6);
     f.sugarTex.needsUpdate=true;sndCrack();
-    spawnShards(wp,3);
+    spawnShards(wp,6);
   }else if(f.stage===2){                            // 糖片崩落，露出果皮
-    tearHole(f.sugarCtx,sx,sy,120,null);f.sugarTex.needsUpdate=true;
-    spawnShards(wp,14);sndShatter();
+    tearHole(f.sugarCtx,sx,sy,145,null);f.sugarTex.needsUpdate=true;
+    spawnShards(wp,22);sndShatter();
   }else if(f.stage===3){                            // 果皮撕裂，露出果肉+流汁
     tearHole(f.sugarCtx,sx,sy,190,null);f.sugarTex.needsUpdate=true;
     tearHole(f.skinCtx,sx,sy,105,'#'+new THREE.Color(F.fleshCol).getHexString());
     f.skinTex.needsUpdate=true;
-    spawnShards(wp,8);spawnChunks(wp,F,4);spawnJuice(wp,F,14);growPuddle(F);
+    spawnShards(wp,12);spawnChunks(wp,F,8);spawnJuice(wp,F,26);growPuddle(F);
     sndPop();f.seeds.visible=true;
   }else if(f.stage===4){                            // 果肉压碎：变形、碎块、汁水、果核露出
     tearHole(f.skinCtx,sx+R(-60,60),sy+R(-30,30),150,'#'+new THREE.Color(F.fleshCol).getHexString());
     f.skinTex.needsUpdate=true;
-    f.deflate=0.30;spawnChunks(wp,F,10);spawnJuice(wp,F,22);growPuddle(F);
+    f.deflate=0.34;spawnChunks(wp,F,16);spawnJuice(wp,F,36);growPuddle(F);
     sndSquish();f.seeds.visible=true;
   }else{                                            // 捏烂：塌陷成一滩
     tearHole(f.skinCtx,sx,sy,210,'#'+new THREE.Color(F.fleshCol).getHexString());
     f.skinTex.needsUpdate=true;
     tearHole(f.sugarCtx,sx,sy,260,null);f.sugarTex.needsUpdate=true;
     f.deflate=Math.min(0.55,f.deflate+0.13);
-    spawnChunks(wp,F,8);spawnJuice(wp,F,16);growPuddle(F);sndSquish();
+    spawnChunks(wp,F,14);spawnJuice(wp,F,28);growPuddle(F);sndSquish();
   }
   const done=fruits.every(fr=>fr.stage>=4);
   if(done)cntEl.textContent=`${pressCount} 下全捏烂！`;
@@ -402,7 +417,9 @@ const clock=new THREE.Clock();let t=0;
 function animate(){requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),0.05);t+=dt;
   skewer.rotation.z=-0.045+Math.sin(t*0.7)*0.008;
-  skewer.position.y=Math.sin(t*1.1)*0.02;
+  if(!downAt&&Math.abs(rotVel)>0.0004){rotY+=rotVel;rotVel*=0.94;}
+  skewer.rotation.y=rotY;skewer.rotation.x=tiltX;
+  skewer.position.y=-0.20+Math.sin(t*1.1)*0.02;
   lanterns.forEach((l,i)=>{l.rotation.z=Math.sin(t*0.9+i*2)*0.05;});
   warm.intensity=26+Math.sin(t*7)*2.2+Math.sin(t*13.7)*1.4;
   const sp=snowGeo.attributes.position;
