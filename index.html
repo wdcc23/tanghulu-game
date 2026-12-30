@@ -211,7 +211,7 @@ stick.castShadow=true;
 const skewer=new THREE.Group();skewer.rotation.z=-0.045;scene.add(skewer);skewer.add(stick);
 stick.position.y=-0.15;
 const CENTERS=[2.30,1.15,0,-1.15,-2.30];
-let fruits=[],debris=[],juicePuddle=null,pressCount=0,curKind='haw',doneShown=false;
+let fruits=[],debris=[],juicePuddle=null,pressCount=0,curKind='haw',doneShown=false,allDoneAt=null;
 
 function sugarCanvas(){const[c,g]=cnv(1024,512);
   g.clearRect(0,0,1024,512);
@@ -286,7 +286,7 @@ function buildSkewer(kind){
   curKind=kind;
   for(const f of fruits)skewer.remove(f.grp);
   fruits=CENTERS.map(cy=>buildFruit(kind,cy));
-  clearDebris();pressCount=0;updateCnt();document.getElementById('done').style.display='none';doneShown=false;
+  clearDebris();pressCount=0;allDoneAt=null;updateCnt();document.getElementById('done').style.display='none';doneShown=false;
   if(juicePuddle){scene.remove(juicePuddle);juicePuddle=null;}
 }
 const cntEl=document.getElementById('cnt');
@@ -322,7 +322,7 @@ function shardGeo(s){
   geo.computeVertexNormals();return geo;}
 // 落点固定在托盘面，绝不按附近碎片抬高（旧版堆叠抬高会堆成柱子）
 function stackY(x,z,base){return base;}
-const MAX_DEBRIS=52;
+const MAX_DEBRIS=220;
 function pruneDebris(){
   let solid=debris.filter(d=>!d.stain);
   while(solid.length>MAX_DEBRIS){
@@ -332,7 +332,7 @@ function pruneDebris(){
     solid=debris.filter(d=>!d.stain);
   }
   const stains=debris.filter(d=>d.stain);
-  while(stains.length>20){const old=stains.shift();
+  while(stains.length>90){const old=stains.shift();
     scene.remove(old.m);old.m.geometry.dispose();
     debris.splice(debris.indexOf(old),1);}
 }
@@ -502,7 +502,7 @@ function press(f,hit){
   }
   const done=fruits.every(fr=>fr.stage>=5);
   updateCnt();
-  if(done&&!doneShown){doneShown=true;
+  if(done&&!doneShown){doneShown=true;allDoneAt=performance.now()/1000;
     document.getElementById('doneBig').textContent=pressCount+' 下';
     document.getElementById('doneSub').textContent=pressCount<=20?'手速惊人，糖壳都来不及喊疼':pressCount<=26?'咔嚓咔嚓，解压拉满':'慢慢捏，享受每一声脆响';
     setTimeout(()=>document.getElementById('done').style.display='flex',650);}
@@ -525,7 +525,7 @@ document.querySelectorAll('#flavors button').forEach(x=>x.classList.toggle('on',
 /* ---------- 主循环 ---------- */
 const clock=new THREE.Clock();let t=0;
 function animate(){requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),0.05);t+=dt;
+  const dt=Math.min(clock.getDelta(),0.1);t+=dt;
   skewer.rotation.z=-0.045+Math.sin(t*0.7)*0.008;
   if(!downAt&&Math.abs(rotVel)>0.0004){rotY+=rotVel;rotVel*=0.94;}
   skewer.rotation.y=rotY;skewer.rotation.x=tiltX;
@@ -557,16 +557,17 @@ function animate(){requestAnimationFrame(animate);
   for(let i=debris.length-1;i>=0;i--){const d=debris[i];
     if(d.stain){d.age+=dt;const k=Math.min(1,d.age*2.2);
       const sc=0.55+ (d.grow-0.55)*k;d.m.scale.set(sc,sc,1);
-      if(d.age>18){d.m.material.opacity=Math.max(0,0.85*(1-(d.age-18)/4));
-        if(d.age>22){scene.remove(d.m);d.m.geometry.dispose();debris.splice(i,1);}}
+      if(allDoneAt!==null){d.fadeAge=(d.fadeAge||0)+dt;
+        if(d.fadeAge>6){d.m.material.opacity=Math.max(0,0.85*(1-(d.fadeAge-6)/4));
+          if(d.fadeAge>10){scene.remove(d.m);d.m.geometry.dispose();debris.splice(i,1);}}}
       continue;}
     if(d.settled){ // 果肉块落地后微压定型；停留数秒后淡出，盘面不堆山
       d.age=(d.age||0)+dt;
       if(d.chunk&&d.squashT<1){d.squashT=Math.min(1,(d.squashT||0)+dt*5);
         const e=1-Math.pow(1-d.squashT,3);
         d.m.scale.y=d.baseSY*(1-0.22*e);d.m.scale.x=d.baseSX*(1+0.08*e);d.m.scale.z=d.baseSZ*(1+0.08*e);}
-      if(d.age>15){
-        const k=Math.max(0,1-(d.age-15)/3.5);
+      if(allDoneAt!==null&&(d.fadeAge=(d.fadeAge||0)+dt)>4){
+        const k=Math.max(0,1-(d.fadeAge-4)/3.5);
         if(d.m.material){d.m.material.transparent=true;
           d.m.material.opacity=(d.baseOp??(d.baseOp=d.m.material.opacity))*k;}
         d.m.scale.multiplyScalar(Math.max(0.001,1-dt*0.22));
@@ -574,13 +575,14 @@ function animate(){requestAnimationFrame(animate);
       }
       continue;}
     // 缓降：碎片先飘摆翻转、慢慢下坠，捏碎全程持续掉落，不哗啦一下掉光
-    const gravity=d.shard?2.7:d.chunk?4.4:6.2;
-    const terminal=d.shard?-0.72:d.chunk?-1.18:-1.65;
+    const gravity=d.shard?5.6:d.chunk?7.5:9.5;
+    const terminal=d.shard?-2.65:d.chunk?-3.15:-3.8;
+    d.fallAge=(d.fallAge||0)+dt;
     d.v.y=Math.max(terminal,d.v.y-gravity*dt);
+    if(d.fallAge>0.25&&d.v.y>-0.9)d.v.y=-0.9;   // 不许卡半空：持续下落
     const dragK=Math.exp(-(d.drag||0.1)*dt);d.v.x*=dragK;d.v.z*=dragK;
     if(d.shard){ // 糖片受空气托举：左右飘摆 + 上下浮沉，接近叶落
-      d.v.y+=Math.sin(t*d.flutter+i*1.7)*0.62*dt;
-      d.v.x+=Math.cos(t*d.flutter*0.82+i*2.1)*0.48*dt;
+      d.v.x+=Math.cos(t*d.flutter*0.82+i*2.1)*0.55*dt;
       d.v.z+=Math.sin(t*d.flutter*0.63+i)*0.20*dt;
       if(d.v.y<terminal)d.v.y=terminal;}
     else if(d.chunk){ // 果肉块更重，但也缓缓坠落并轻微翻滚
@@ -598,7 +600,7 @@ function animate(){requestAnimationFrame(animate);
         growPuddle(d.F);scene.remove(d.m);debris.splice(i,1);continue;}
       d.landed++;
       const impact=Math.abs(d.v.y);
-      if(impact>0.82&&d.landed<2){            // 缓降后只轻轻弹一下，不再蹦跳
+      if(impact>2.2&&d.landed<1){             // 落盘只轻轻弹一下，不再蹦跳
         d.v.y=impact*(d.chunk?0.10:0.15);
         d.v.x*=d.chunk?0.42:0.58;d.v.z*=d.chunk?0.42:0.58;
         d.av.multiplyScalar(0.45);
